@@ -9,24 +9,24 @@
   <icon type="stock">io.elementary.notifications</icon>
   <name>Notifications Settings</name>
   <summary>Configure notification bubbles, sounds, and notification center</summary>
+  <description>
+    <p>Based on upstream work by elementary, Inc.</p>
+  </description>
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/elementary/settings-notifications/8.0.0/data/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-settings-notifications/HEAD/data/screenshot.png</image>
     </screenshot>
   </screenshots>
 
-  <url type="bugtracker">https://github.com/elementary/settings-notifications/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/settings-notifications/discussions</url>
-  <url type="homepage">https://elementary.io</url>
-  <url type="translate">https://l10n.elementary.io/engage/settings/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_at_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.0.1" date="2025-11-17" urgency="medium">
@@ -50,8 +50,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-notifications/issues/3">search through apps</issue>
-        <issue url="https://github.com/elementary/settings-notifications/issues/91">Forces minimum window height</issue>
+        <issue>search through apps</issue>
+        <issue>Forces minimum window height</issue>
       </issues>
     </release>
 
