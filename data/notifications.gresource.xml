@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/io/elementary/settings/notifications">
+  <gresource prefix="/com/oculusdesktop/settings/notifications">
     <file compressed="true">bubble.svg</file>
     <file compressed="true">bubble-dark.svg</file>
     <file compressed="true">dock.svg</file>

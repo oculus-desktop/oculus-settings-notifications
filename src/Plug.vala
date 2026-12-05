@@ -17,16 +17,16 @@ public class NotificationsPlug : Switchboard.Plug {
         var settings = new Gee.TreeMap<string, string?> (null, null);
         settings.set ("notifications", null);
         Object (category: Category.PERSONAL,
-                code_name: "io.elementary.settings.notifications",
+                code_name: "com.oculusdesktop.settings.notifications",
                 display_name: _("Notifications"),
                 description: _("Configure notification bubbles, sounds, and notification center"),
-                icon: "io.elementary.notifications",
+                icon: "com.oculusdesktop.notifications",
                 supported_settings: settings);
     }
 
     static construct {
         if (GLib.SettingsSchemaSource.get_default ().lookup ("io.elementary.notifications", true) != null) {
-            debug ("Using io.elementary.notifications server");
+            debug ("Using com.oculusdesktop.notifications server");
             notify_settings = new GLib.Settings ("io.elementary.notifications");
         } else {
             debug ("Using notifications in gala");

@@ -24,7 +24,7 @@ public class Widgets.AppSettingsView : Switchboard.SettingsPage {
 
     static construct {
         var css_provider = new Gtk.CssProvider ();
-        css_provider.load_from_resource ("/io/elementary/settings/notifications/SettingsOption.css");
+        css_provider.load_from_resource ("/com/oculusdesktop/settings/notifications/SettingsOption.css");
 
         Gtk.StyleContext.add_provider_for_display (Gdk.Display.get_default (), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
     }

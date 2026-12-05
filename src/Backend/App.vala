@@ -30,7 +30,7 @@ public class Backend.App : Object {
         app_id = app_info.get_id ().replace (".desktop", "");
 
         string child_schema_id = "io.elementary.notifications.applications";
-        string child_path = "/io/elementary/notifications/applications/%s/";
+        string child_path = "/com/oculusdesktop/notifications/applications/%s/";
 
         settings = new Settings.full (
             SettingsSchemaSource.get_default ().lookup (child_schema_id, true),

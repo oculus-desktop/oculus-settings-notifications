@@ -36,8 +36,8 @@ settingspage.notifications .card {
 
 settingspage.notifications .card.bubbles {
     background-image:
-        url("resource:///io/elementary/settings/notifications/bubble.svg"),
-        url("resource:///io/elementary/settings/notifications/dock.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/bubble.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/dock.svg"),
         linear-gradient(
             to bottom,
             shade(@selected_bg_color, 1.1),
@@ -49,8 +49,8 @@ settingspage.notifications .card.bubbles {
 
 settingspage.notifications .card.bubbles.dark {
     background-image:
-        url("resource:///io/elementary/settings/notifications/bubble-dark.svg"),
-        url("resource:///io/elementary/settings/notifications/dock-dark.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/bubble-dark.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/dock-dark.svg"),
         linear-gradient(
             to bottom,
             shade(@selected_bg_color, 1.1),
@@ -65,7 +65,7 @@ settingspage.notifications .card.bubbles:dir(rtl) {
 settingspage.notifications .card.sounds {
     background-image:
         -gtk-icontheme("audio-volume-high-symbolic"),
-        url("resource:///io/elementary/settings/notifications/dock.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/dock.svg"),
         linear-gradient(
             to bottom,
             shade(@selected_bg_color, 1.1),
@@ -79,7 +79,7 @@ settingspage.notifications .card.sounds {
 settingspage.notifications .card.sounds.dark {
     background-image:
         -gtk-icontheme("audio-volume-high-symbolic"),
-        url("resource:///io/elementary/settings/notifications/dock-dark.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/dock-dark.svg"),
         linear-gradient(
             to bottom,
             shade(@selected_bg_color, 1.1),
@@ -89,8 +89,8 @@ settingspage.notifications .card.sounds.dark {
 
 settingspage.notifications .card.notify-center {
     background-image:
-        url("resource:///io/elementary/settings/notifications/notify-center.svg"),
-        url("resource:///io/elementary/settings/notifications/dock.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/notify-center.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/dock.svg"),
         linear-gradient(
             to bottom,
             shade(@selected_bg_color, 1.1),
@@ -102,8 +102,8 @@ settingspage.notifications .card.notify-center {
 
 settingspage.notifications .card.notify-center.dark {
     background-image:
-        url("resource:///io/elementary/settings/notifications/notify-center-dark.svg"),
-        url("resource:///io/elementary/settings/notifications/dock-dark.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/notify-center-dark.svg"),
+        url("resource:///com/oculusdesktop/settings/notifications/dock-dark.svg"),
         linear-gradient(
             to bottom,
             shade(@selected_bg_color, 1.1),
