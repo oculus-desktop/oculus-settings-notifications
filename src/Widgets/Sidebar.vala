@@ -19,8 +19,10 @@
 
 public class Widgets.Sidebar : Gtk.Box {
     private const string FALLBACK_APP_ID = "gala-other.desktop";
+    private const string GAMING_SCHEMA = "io.elementary.settings-daemon.gaming";
 
     private Gtk.SearchEntry search_entry;
+    private Settings? gaming_settings = null;
 
     class construct {
         set_css_name ("settingssidebar");
@@ -64,15 +66,47 @@ public class Widgets.Sidebar : Gtk.Box {
             hscrollbar_policy = NEVER
         };
 
-        var do_not_disturb_label = new Gtk.Label (_("Do Not Disturb"));
-
         var do_not_disturb_switch = new Gtk.Switch () {
             valign = CENTER
         };
 
+        var do_not_disturb_label = new Gtk.Label (_("Do Not Disturb")) {
+            hexpand = true,
+            xalign = 0,
+            mnemonic_widget = do_not_disturb_switch
+        };
+
+        var switches = new Gtk.Grid () {
+            column_spacing = 6,
+            row_spacing = 6,
+            hexpand = true
+        };
+        switches.attach (do_not_disturb_label, 0, 0);
+        switches.attach (do_not_disturb_switch, 1, 0);
+
+        // The setting belongs to the settings daemon, which may be older than this plug
+        if (SettingsSchemaSource.get_default ().lookup (GAMING_SCHEMA, true) != null) {
+            var gaming_switch = new Gtk.Switch () {
+                valign = CENTER
+            };
+
+            var gaming_label = new Gtk.Label (_("Silence while playing")) {
+                hexpand = true,
+                xalign = 0,
+                wrap = true,
+                mnemonic_widget = gaming_switch,
+                tooltip_text = _("Turn on Do Not Disturb while a game is using GameMode")
+            };
+
+            switches.attach (gaming_label, 0, 1);
+            switches.attach (gaming_switch, 1, 1);
+
+            gaming_settings = new Settings (GAMING_SCHEMA);
+            gaming_settings.bind ("silence-notifications", gaming_switch, "active", SettingsBindFlags.DEFAULT);
+        }
+
         var footer = new Gtk.ActionBar ();
-        footer.pack_start (do_not_disturb_label);
-        footer.pack_end (do_not_disturb_switch);
+        footer.pack_start (switches);
 
         var toolbarview = new Adw.ToolbarView () {
             content = scrolled_window,
