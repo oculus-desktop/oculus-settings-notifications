@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Alpha <Chat>
+Exec=true
+Icon=application-x-executable
+X-GNOME-UsesNotifications=true

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Zulu Mail
+Exec=true
+Icon=application-x-executable
+X-GNOME-UsesNotifications=true

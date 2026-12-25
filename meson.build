@@ -37,4 +37,5 @@ adw_dep = dependency('libadwaita-1', version: '>=1.4')
 
 subdir('data')
 subdir('src')
+subdir('tests')
 subdir('po')

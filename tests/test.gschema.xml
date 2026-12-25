@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Stand-ins for the schemas the notification server, the panel and the settings daemon own, so tests do not depend
+     on what is installed. -->
+<schemalist>
+  <schema id="io.elementary.notifications" path="/io/elementary/notifications/">
+    <key name="do-not-disturb" type="b"><default>false</default></key>
+  </schema>
+  <schema id="io.elementary.notifications.applications">
+    <key name="bubbles" type="b"><default>true</default></key>
+    <key name="sounds" type="b"><default>true</default></key>
+    <key name="remember" type="b"><default>true</default></key>
+  </schema>
+  <schema id="io.elementary.panel.notifications" path="/io/elementary/panel/notifications/">
+    <key name="summaries" type="b"><default>false</default></key>
+    <key name="summary-model" type="s"><default>''</default></key>
+    <key name="summary-background" type="s"><default>'auto'</default></key>
+  </schema>
+  <schema id="io.elementary.settings-daemon.gaming" path="/io/elementary/settings-daemon/gaming/">
+    <key name="silence-notifications" type="b"><default>false</default></key>
+  </schema>
+</schemalist>

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Other Apps
+Exec=true
+Icon=application-x-executable
+X-GNOME-UsesNotifications=true
