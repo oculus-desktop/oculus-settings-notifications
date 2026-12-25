@@ -72,7 +72,7 @@ public class Widgets.SummariesView : Switchboard.SettingsPage {
             mnemonic_widget = power_dropdown
         };
 
-        var install_link = new Gtk.LinkButton.with_label ("settings://system/ai", _("Install models in AI Settings…")) {
+        var install_link = new Gtk.LinkButton.with_label ("settings://system/ai", _("Install models in AI → Models…")) {
             halign = START,
             margin_top = 12
         };
@@ -109,7 +109,7 @@ public class Widgets.SummariesView : Switchboard.SettingsPage {
         settings.changed["summary-background"].connect (show_policy);
         settings.changed["summary-model"].connect (() => fill_models.begin ());
 
-        // Models come and go in AI Settings: look each time the page is shown
+        // Models come and go on the AI page: look each time the page is shown
         map.connect (() => fill_models.begin ());
     }
 

@@ -98,6 +98,8 @@ public class Widgets.AppSettingsView : Switchboard.SettingsPage {
         selected_app.settings.bind ("remember", remember_option, "active", DEFAULT);
 
         title = selected_app.app_info.get_display_name ();
+        // The page header reads the description as markup
+        description = _("Choose how %s notifies you.").printf (Markup.escape_text (title));
         icon = selected_app.app_info.get_icon ();
     }
 }
