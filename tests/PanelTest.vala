@@ -50,7 +50,7 @@ delegate bool Condition ();
 void wait_until (Condition condition) {
     var timer = new Timer ();
     while (!condition ()) {
-        assert (timer.elapsed () < 20);
+        assert_cmpfloat (timer.elapsed (), CompareOperator.LT, 20);
         if (!MainContext.default ().iteration (false)) {
             Thread.usleep (2000);
         }
@@ -96,13 +96,13 @@ Widgets.AppEntry entry (string app_id) {
             found = (Widgets.AppEntry) widget;
         }
     }
-    assert (found != null);
+    assert_nonnull (found);
     return found;
 }
 
 T first<T> (Gtk.Widget root) {
     var found = all (root, typeof (T));
-    assert (found.length > 0);
+    assert_cmpint (found.length, CompareOperator.GT, 0);
     return (T) found[0];
 }
 
@@ -112,13 +112,15 @@ string subtitle (Gtk.Widget row) {
 
 void test_apps () {
     var apps = Backend.NotifyManager.get_default ().apps;
-    assert (apps.has_key ("test.alpha") && apps.has_key ("test.zulu") && apps.has_key ("gala-other"));
+    assert_true (apps.has_key ("test.alpha"));
+    assert_true (apps.has_key ("test.zulu"));
+    assert_true (apps.has_key ("gala-other"));
     // Only apps that say they send notifications are listed
-    assert (!apps.has_key ("test.quiet"));
+    assert_false (apps.has_key ("test.quiet"));
 
     // The choice is stored where the notification server reads it: below its own schema's path
     var app = apps["test.alpha"];
-    assert (app.settings.path == "/io/elementary/notifications/applications/test.alpha/");
+    assert_cmpstr (app.settings.path, CompareOperator.EQ, "/io/elementary/notifications/applications/test.alpha/");
 }
 
 void test_list_order_and_search () {
@@ -128,14 +130,14 @@ void test_list_order_and_search () {
         names.add (((Widgets.AppEntry) list.get_row_at_index (i)).app.app_id);
     }
     // By name, with "Other Apps" last whatever it is called; the first one is chosen
-    assert (names[0] == "test.alpha");
-    assert (names[names.length - 1] == "gala-other");
-    assert (list.get_selected_row () == list.get_row_at_index (0));
+    assert_cmpstr (names[0], CompareOperator.EQ, "test.alpha");
+    assert_cmpstr (names[names.length - 1], CompareOperator.EQ, "gala-other");
+    assert_true (list.get_selected_row () == list.get_row_at_index (0));
 
     var search = first<Gtk.SearchEntry> (stack);
     search.text = "zUlU";
     wait_until (() => !entry ("test.alpha").get_child_visible ());
-    assert (entry ("test.zulu").get_child_visible ());
+    assert_true (entry ("test.zulu").get_child_visible ());
 
     search.text = "";
     wait_until (() => entry ("test.alpha").get_child_visible ());
@@ -146,23 +148,24 @@ void test_app_choices () {
     var view = first<Widgets.AppSettingsView> (stack);
 
     list.select_row (entry ("test.zulu"));
-    assert (Backend.NotifyManager.get_default ().selected_app_id == "test.zulu");
-    assert (view.title == "Zulu Mail");
+    assert_cmpstr (Backend.NotifyManager.get_default ().selected_app_id, CompareOperator.EQ, "test.zulu");
+    assert_cmpstr (view.title, CompareOperator.EQ, "Zulu Mail");
 
     // The header reads markup: a name with angle brackets is escaped
     list.select_row (entry ("test.alpha"));
-    assert (view.title == "Alpha <Chat>");
-    assert ("Alpha &lt;Chat&gt;" in view.description);
+    assert_cmpstr (view.title, CompareOperator.EQ, "Alpha <Chat>");
+    assert_true ("Alpha &lt;Chat&gt;" in view.description);
 
     var options = all (view, typeof (Widgets.SettingsOption));
-    assert (options.length == 3);
+    assert_cmpint (options.length, CompareOperator.EQ, 3);
     var alpha = Backend.NotifyManager.get_default ().apps["test.alpha"].settings;
     var zulu = Backend.NotifyManager.get_default ().apps["test.zulu"].settings;
-    assert (subtitle (entry ("test.alpha")) == "Bubbles, Sounds, Notification Center");
+    assert_cmpstr (subtitle (entry ("test.alpha")), CompareOperator.EQ, "Bubbles, Sounds, Notification Center");
 
     // Switching an option off saves it for the chosen app only, and the list row follows
     first<Gtk.Switch> (options[0]).active = false;
-    assert (!alpha.get_boolean ("bubbles") && zulu.get_boolean ("bubbles"));
+    assert_false (alpha.get_boolean ("bubbles"));
+    assert_true (zulu.get_boolean ("bubbles"));
     wait_until (() => subtitle (entry ("test.alpha")) == "Sounds, Notification Center");
     first<Gtk.Switch> (options[1]).active = false;
     first<Gtk.Switch> (options[2]).active = false;
@@ -170,16 +173,16 @@ void test_app_choices () {
 
     // After choosing another app, the switches show and change that one
     list.select_row (entry ("test.zulu"));
-    assert (first<Gtk.Switch> (options[0]).active);
+    assert_true (first<Gtk.Switch> (options[0]).active);
     first<Gtk.Switch> (options[1]).active = false;
-    assert (!zulu.get_boolean ("sounds"));
-    assert (!alpha.get_boolean ("bubbles"));
+    assert_false (zulu.get_boolean ("sounds"));
+    assert_false (alpha.get_boolean ("bubbles"));
 }
 
 void test_do_not_disturb () {
     var view = first<Widgets.AppSettingsView> (stack);
     var bar = first<Gtk.InfoBar> (view);
-    assert (!bar.revealed);
+    assert_false (bar.revealed);
 
     Gtk.Switch? dnd = null;
     var candidates = all (first<Widgets.Sidebar> (stack), typeof (Gtk.Grid));
@@ -191,11 +194,11 @@ void test_do_not_disturb () {
             ((Gtk.Switch) switches[1]).active = true;
         }
     }
-    assert (dnd != null);
-    assert (new Settings ("io.elementary.settings-daemon.gaming").get_boolean ("silence-notifications"));
+    assert_nonnull (dnd);
+    assert_true (new Settings ("io.elementary.settings-daemon.gaming").get_boolean ("silence-notifications"));
 
     dnd.active = true;
-    assert (NotificationsPlug.notify_settings.get_boolean ("do-not-disturb"));
+    assert_true (NotificationsPlug.notify_settings.get_boolean ("do-not-disturb"));
     wait_until (() => bar.revealed);
 }
 
@@ -207,8 +210,8 @@ void test_search_results () {
         loop.quit ();
     });
     loop.run ();
-    assert (results.has_key ("Notifications → Do Not Disturb"));
-    assert (results.has_key ("Notifications → Notification Summaries"));
+    assert_true (results.has_key ("Notifications → Do Not Disturb"));
+    assert_true (results.has_key ("Notifications → Notification Summaries"));
 }
 
 Widgets.SummariesView open_summaries () {
@@ -220,11 +223,11 @@ Widgets.SummariesView open_summaries () {
             summaries = (Gtk.ListBox) widget;
         }
     }
-    assert (summaries != null);
+    assert_nonnull (summaries);
     wait_until (() => summaries.visible);
     summaries.select_row (summaries.get_row_at_index (0));
     // One selection across the two lists
-    assert (app_list ().get_selected_row () == null);
+    assert_null (app_list ().get_selected_row ());
 
     var view = first<Widgets.SummariesView> (stack);
     wait_until (() => view.get_mapped ());
@@ -260,21 +263,21 @@ void test_summaries () {
     // Installed chat models with where each runs, then the default agent; image models are not offered
     wait_until (() => items (models).length == 4);
     var names = items (models);
-    assert (names[0] == "Automatic");
-    assert (names[1] == "Tiny, on the processor");
-    assert (names[2] == "Quick, on the neural processor");
-    assert (names[3] == "Claude, when online");
-    assert (has_label (view, "It uses Quick now."));
+    assert_cmpstr (names[0], CompareOperator.EQ, "Automatic");
+    assert_cmpstr (names[1], CompareOperator.EQ, "Tiny, on the processor");
+    assert_cmpstr (names[2], CompareOperator.EQ, "Quick, on the neural processor");
+    assert_cmpstr (names[3], CompareOperator.EQ, "Claude, when online");
+    assert_true (has_label (view, "It uses Quick now."));
 
     models.selected = 1;
-    assert (settings.get_string ("summary-model") == "tiny");
+    assert_cmpstr (settings.get_string ("summary-model"), CompareOperator.EQ, "tiny");
 
     power.selected = 2;
-    assert (settings.get_string ("summary-background") == "plugged-in");
-    assert (has_label (view, "On battery, the summary is made when you open notifications."));
+    assert_cmpstr (settings.get_string ("summary-background"), CompareOperator.EQ, "plugged-in");
+    assert_true (has_label (view, "On battery, the summary is made when you open notifications."));
     settings.set_string ("summary-background", "on-open");
     wait_until (() => power.selected == 3);
-    assert (has_label (view, "Nothing runs until you open notifications."));
+    assert_true (has_label (view, "Nothing runs until you open notifications."));
     settings.set_string ("summary-background", "always");
     wait_until (() => has_label (view, "On battery too."));
 }
@@ -300,9 +303,9 @@ void test_agent_needs_consent () {
     // Refusing leaves the setting alone and puts the choice back
     models.selected = 3;
     wait_until (() => consent_dialog () != null);
-    assert ("Anthropic" in consent_dialog ().primary_text);
+    assert_true ("Anthropic" in consent_dialog ().primary_text);
     consent_dialog ().response (Gtk.ResponseType.CANCEL);
-    assert (settings.get_string ("summary-model") == "");
+    assert_cmpstr (settings.get_string ("summary-model"), CompareOperator.EQ, "");
     wait_until (() => models.selected == 0);
 
     models.selected = 3;
@@ -314,18 +317,18 @@ void test_agent_needs_consent () {
     // An agent agreed to before that is no longer the default gets nothing, and the page says so
     settings.set_string ("summary-model", "agent:other");
     wait_until (() => has_label (view, "no longer your default agent"));
-    assert ("Nothing leaves this computer" in view.description);
+    assert_true ("Nothing leaves this computer" in view.description);
 }
 
 void test_placeholder () {
     plug.shown ();
-    assert (stack.visible_child is Widgets.MainView);
+    assert_true (stack.visible_child is Widgets.MainView);
     var apps = Backend.NotifyManager.get_default ().apps;
     var saved = new Gee.HashMap<string, Backend.App> ();
     saved.set_all (apps);
     apps.clear ();
     plug.shown ();
-    assert (!(stack.visible_child is Widgets.MainView));
+    assert_false (stack.visible_child is Widgets.MainView);
     apps.set_all (saved);
 }
 
@@ -362,7 +365,7 @@ int main (string[] args) {
 
     plug = new NotificationsPlug ();
     stack = (Gtk.Stack) plug.get_widget ();
-    assert (plug.get_widget () == stack);
+    assert_true (plug.get_widget () == stack);
     window = new Gtk.Window () {
         child = stack,
         default_width = 900,
