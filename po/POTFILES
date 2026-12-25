@@ -6,3 +6,4 @@ src/Widgets/AppSettingsView.vala
 src/Widgets/AppEntry.vala
 src/Backend/NotifyManager.vala
 src/Backend/App.vala
+src/Widgets/SummariesView.vala

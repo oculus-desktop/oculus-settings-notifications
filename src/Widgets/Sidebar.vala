@@ -21,6 +21,9 @@ public class Widgets.Sidebar : Gtk.Box {
     private const string FALLBACK_APP_ID = "gala-other.desktop";
     private const string GAMING_SCHEMA = "io.elementary.settings-daemon.gaming";
 
+    public signal void app_chosen ();
+    public signal void summaries_chosen ();
+
     private Gtk.SearchEntry search_entry;
     private Settings? gaming_settings = null;
 
@@ -66,6 +69,14 @@ public class Widgets.Sidebar : Gtk.Box {
             hscrollbar_policy = NEVER
         };
 
+        // Not about one app, so it has a list of its own above them: search and sorting leave it alone
+        var content = new Gtk.Box (VERTICAL, 0);
+        if (SummariesView.supported ()) {
+            content.append (summaries_list (app_list));
+            content.append (new Gtk.Separator (HORIZONTAL));
+        }
+        content.append (scrolled_window);
+
         var do_not_disturb_switch = new Gtk.Switch () {
             valign = CENTER
         };
@@ -109,7 +120,7 @@ public class Widgets.Sidebar : Gtk.Box {
         footer.pack_start (switches);
 
         var toolbarview = new Adw.ToolbarView () {
-            content = scrolled_window,
+            content = content,
             top_bar_style = FLAT,
             bottom_bar_style = RAISED
         };
@@ -156,6 +167,58 @@ public class Widgets.Sidebar : Gtk.Box {
             app_list.select_row (row);
             show_row (row);
         }
+    }
+
+    private Gtk.ListBox summaries_list (Gtk.ListBox app_list) {
+        // Laid out like the app rows below it
+        var icon = new Gtk.Image.from_icon_name ("com.oculusdesktop.notifications") {
+            icon_size = LARGE
+        };
+        var label = new Granite.HeaderLabel (_("Summaries")) {
+            ellipsize = END,
+            size = H3
+        };
+        var box = new Granite.Box (HORIZONTAL, HALF);
+        box.append (icon);
+        box.append (label);
+
+        var settings = new Settings (SummariesView.SCHEMA);
+        label.secondary_text = settings.get_boolean ("summaries") ? _("On") : _("Off");
+        settings.changed["summaries"].connect (() => {
+            label.secondary_text = settings.get_boolean ("summaries") ? _("On") : _("Off");
+        });
+        // The handler goes with the settings object: keep it as long as the row
+        box.set_data ("settings", settings);
+
+        var list = new Gtk.ListBox () {
+            selection_mode = SINGLE
+        };
+        list.append (box);
+
+        // One selection across the two lists
+        list.row_selected.connect ((row) => {
+            if (row != null) {
+                app_list.unselect_all ();
+                summaries_chosen ();
+            }
+        });
+        app_list.row_selected.connect ((row) => {
+            if (row != null) {
+                list.unselect_all ();
+                app_chosen ();
+            }
+        });
+
+        // With AI turned off there is no sign of the summaries at all
+        unowned var ai = Marble.AiGate.get_default ();
+        ai.bind_property ("available", list, "visible", BindingFlags.SYNC_CREATE);
+        ai.notify["available"].connect (() => {
+            if (!ai.available && list.get_selected_row () != null) {
+                app_list.select_row (app_list.get_row_at_index (0));
+            }
+        });
+
+        return list;
     }
 
     private bool filter_function (Gtk.ListBoxRow row) {

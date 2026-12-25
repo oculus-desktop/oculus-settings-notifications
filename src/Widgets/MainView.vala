@@ -29,9 +29,22 @@ public class Widgets.MainView : Gtk.Widget {
 
         var app_settings_view = new AppSettingsView ();
 
+        var pages = new Gtk.Stack () {
+            hhomogeneous = false,
+            vhomogeneous = false
+        };
+        pages.add_child (app_settings_view);
+        sidebar.app_chosen.connect (() => pages.visible_child = app_settings_view);
+
+        if (SummariesView.supported ()) {
+            var summaries_view = new SummariesView ();
+            pages.add_child (summaries_view);
+            sidebar.summaries_chosen.connect (() => pages.visible_child = summaries_view);
+        }
+
         main_widget = new Gtk.Paned (Gtk.Orientation.HORIZONTAL) {
             start_child = sidebar,
-            end_child = app_settings_view,
+            end_child = pages,
             resize_start_child = false,
             shrink_start_child = false,
             shrink_end_child = false

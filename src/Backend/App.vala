@@ -30,7 +30,10 @@ public class Backend.App : Object {
         app_id = app_info.get_id ().replace (".desktop", "");
 
         string child_schema_id = "io.elementary.notifications.applications";
-        string child_path = "/com/oculusdesktop/notifications/applications/%s/";
+        // The server reads these below its own schema's path. Taken from the schema, not written out: the app ID rename
+        // rewrites path strings and leaves schemas alone, which once sent these choices where nothing read them.
+        var parent = SettingsSchemaSource.get_default ().lookup ("io.elementary.notifications", true);
+        var child_path = parent.get_path () + "applications/%s/";
 
         settings = new Settings.full (
             SettingsSchemaSource.get_default ().lookup (child_schema_id, true),

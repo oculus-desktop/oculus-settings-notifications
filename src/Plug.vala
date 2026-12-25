@@ -81,6 +81,9 @@ public class NotificationsPlug : Switchboard.Plug {
         search_results.set ("%s → %s".printf (display_name, _("Notifications Center")), "");
         search_results.set ("%s → %s".printf (display_name, _("Sound")), "");
         search_results.set ("%s → %s".printf (display_name, _("Bubbles")), "");
+        if (Widgets.SummariesView.supported ()) {
+            search_results.set ("%s → %s".printf (display_name, _("Notification Summaries")), "");
+        }
         return search_results;
     }
 }

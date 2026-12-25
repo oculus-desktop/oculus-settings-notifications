@@ -5,6 +5,7 @@ plug_files = files(
     'Widgets/MainView.vala',
     'Widgets/AppSettingsView.vala',
     'Widgets/AppEntry.vala',
+    'Widgets/SummariesView.vala',
     'Backend/NotifyManager.vala',
     'Backend/App.vala'
 )
@@ -24,6 +25,8 @@ shared_module(
         dependency('gobject-2.0'),
         dependency('granite-7'),
         dependency('gtk4', version: '>= 4.20'),
+        dependency('marble-core-1'),
+        dependency('json-glib-1.0'),
         switchboard_dep
     ],
     install: true,
