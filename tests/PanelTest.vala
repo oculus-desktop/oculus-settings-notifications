@@ -3,7 +3,8 @@
  * SPDX-FileCopyrightText: 2026 Oculus Desktop
  */
 
-// The real panel against stand-in schemas, desktop files, model service and agent command.
+// The real panel against stand-in schemas, desktop files, model service and agent command. Every case gets a panel of
+// its own over settings at their defaults.
 
 // Answers the three routes the panel asks of the model service, over the unix socket it looks for
 class FakeModels : SocketService {
@@ -296,7 +297,7 @@ Granite.MessageDialog? consent_dialog () {
 void test_agent_needs_consent () {
     var settings = new Settings (Widgets.SummariesView.SCHEMA);
     settings.set_string ("summary-model", "");
-    var view = first<Widgets.SummariesView> (stack);
+    var view = open_summaries ();
     var models = (Gtk.DropDown) all (view, typeof (Gtk.DropDown))[0];
     wait_until (() => models.selected == 0 && items (models).length == 4);
 
@@ -332,6 +333,98 @@ void test_placeholder () {
     apps.set_all (saved);
 }
 
+void reset (Settings settings) {
+    foreach (unowned var key in settings.settings_schema.list_keys ()) {
+        settings.reset (key);
+    }
+}
+
+// A new panel in a window, over settings and a list of apps as they started
+class PanelCase {
+    private TestFunc body;
+
+    public PanelCase (owned TestFunc body) {
+        this.body = (owned) body;
+    }
+
+    public void set_up (void* fixture) {
+        foreach (unowned var id in new string[] { "io.elementary.notifications", "io.elementary.panel.notifications",
+                                                 "io.elementary.settings-daemon.gaming" }) {
+            reset (new Settings (id));
+        }
+        Backend.NotifyManager.instance = null;
+        foreach (var app in Backend.NotifyManager.get_default ().apps.values) {
+            reset (app.settings);
+        }
+
+        plug = new NotificationsPlug ();
+        stack = (Gtk.Stack) plug.get_widget ();
+        assert_true (plug.get_widget () == stack);
+        window = new Gtk.Window () {
+            child = stack,
+            default_width = 900,
+            default_height = 700
+        };
+        // As on a first start, when the summaries row is not there yet to take the focus (and with it the choice):
+        // later cases already know that AI is on
+        window.set_focus (app_list ().get_selected_row ());
+        window.present ();
+        plug.shown ();
+    }
+
+    public void run (void* fixture) {
+        body ();
+    }
+
+    public void tear_down (void* fixture) {
+        window.destroy ();
+        window = null;
+        stack = null;
+        plug = null;
+        while (MainContext.default ().iteration (false)) {
+        }
+    }
+}
+
+GenericArray<PanelCase> cases;
+
+void add (TestSuite suite, string name, owned TestFunc body) {
+    var panel = new PanelCase ((owned) body);
+    cases.add (panel);
+    suite.add (new TestCase (name, panel.set_up, panel.run, panel.tear_down));
+}
+
+/* Kept for the whole process and only stopped: disposing of a TestDBus waits half a minute for the shared connections */
+TestDBus test_bus;
+
+/* A session bus of the test's own, and no system bus, as nothing here uses one. Up before GTK starts, as the bus's
+ * watcher must not inherit its drivers; up () clears the display, which GTK needs. */
+void start_bus () {
+    string[] kept = { "DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR" };
+    string?[] values = {};
+    foreach (unowned var name in kept) {
+        values += Environment.get_variable (name);
+    }
+    test_bus = new TestDBus (TestDBusFlags.NONE);
+    test_bus.up ();
+    for (var i = 0; i < kept.length; i++) {
+        if (values[i] != null) {
+            Environment.set_variable (kept[i], values[i], true);
+        }
+    }
+    Environment.set_variable ("DBUS_SYSTEM_BUS_ADDRESS", "unix:path=/nonexistent", true);
+}
+
+/* Stopping the bus closes the shared connections, which must not end the process first */
+void stop_bus () {
+    try {
+        Bus.get_sync (BusType.SESSION).exit_on_close = false;
+    } catch (IOError e) {
+        error (e.message);
+    }
+    test_bus.stop ();
+}
+
 int main (string[] args) {
     // Everything the panel reaches for, under a folder of the test's own
     try {
@@ -347,7 +440,12 @@ int main (string[] args) {
         error ("%s", e.message);
     }
 
+    if (Environment.find_program_in_path ("dbus-daemon") == null) {
+        return 77;
+    }
+    start_bus ();
     if (!Gtk.init_check ()) {
+        stop_bus ();
         return 77;
     }
     Adw.init ();
@@ -363,24 +461,18 @@ int main (string[] args) {
         error ("%s", e.message);
     }
 
-    plug = new NotificationsPlug ();
-    stack = (Gtk.Stack) plug.get_widget ();
-    assert_true (plug.get_widget () == stack);
-    window = new Gtk.Window () {
-        child = stack,
-        default_width = 900,
-        default_height = 700
-    };
-    window.present ();
-    plug.shown ();
-
-    Test.add_func ("/notifications/apps", test_apps);
-    Test.add_func ("/notifications/list", test_list_order_and_search);
-    Test.add_func ("/notifications/choices", test_app_choices);
-    Test.add_func ("/notifications/do-not-disturb", test_do_not_disturb);
-    Test.add_func ("/notifications/search", test_search_results);
-    Test.add_func ("/notifications/summaries", test_summaries);
-    Test.add_func ("/notifications/agent-consent", test_agent_needs_consent);
-    Test.add_func ("/notifications/placeholder", test_placeholder);
-    return Test.run ();
+    cases = new GenericArray<PanelCase> ();
+    var suite = new TestSuite ("notifications");
+    add (suite, "apps", test_apps);
+    add (suite, "list", test_list_order_and_search);
+    add (suite, "choices", test_app_choices);
+    add (suite, "do-not-disturb", test_do_not_disturb);
+    add (suite, "search", test_search_results);
+    add (suite, "summaries", test_summaries);
+    add (suite, "agent-consent", test_agent_needs_consent);
+    add (suite, "placeholder", test_placeholder);
+    TestSuite.get_root ().add_suite ((owned) suite);
+    var result = Test.run ();
+    stop_bus ();
+    return result;
 }
